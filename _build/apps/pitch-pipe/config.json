@@ -1,0 +1,9 @@
+{
+    "_comment": "slug = URL folder; appId = App Store ID (null until launch); applicationCategory = schema.org category for search engines.",
+    "slug": "pitch-pipe",
+    "name": "Pitch Pipe",
+    "appId": null,
+    "country": "us",
+    "applicationCategory": "MultimediaApplication",
+    "familyFriendlyPage": false
+}

@@ -1,0 +1,8 @@
+{
+    "_comment": "PRE-LAUNCH: every field below is shown on the page until appId is set in config.json. After launch, title/description/version/price/icon come from Apple and only subtitle and promoText are used. Keep these identical to App Store Connect. Leave subtitle or promoText empty (\"\") to hide it.",
+    "title": "Pitch Pipe",
+    "subtitle": "Your pitch pipe, on your phone",
+    "promoText": "Give every voice its starting note. Three pitch pipes, a keyboard, a metronome, and a memory for your songs. No ads, no in-app purchases, works offline.",
+    "minimumOsVersion": "18.0",
+    "description": "Pitch Pipe puts a pitch pipe on your iPhone and iPad, made for song leaders, choir directors and singers who give the starting pitch.\n\nChoose from three 13-note pipes: F to F, C to C, and E♭ to E♭. Tap a note to sound it, or hold to sustain it. Play recordings of a real pitch pipe or a synthesized reed, tuned to A = 440 Hz.\n\nA 49-key keyboard and a grand staff, with optional shape notes, help you find and see every pitch. The metronome runs from 40 to 208 beats per minute, can accent the first beat of each measure, and can follow each song's time signature.\n\nSave up to 1,000 songs and 100 song lists. Each song keeps its key, its time signature and a starting note for every voice part, soprano, alto, tenor and bass, so the whole group is ready to sing.\n\nNo advertising. No in-app purchases. No data collection. No login. No Internet connection required. Universal app for iPhone and iPad."
+}

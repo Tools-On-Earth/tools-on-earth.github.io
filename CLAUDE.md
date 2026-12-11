@@ -1,50 +1,67 @@
 # Tools On Earth LLC — Landing Site
 
-Single-page landing site for Tools On Earth LLC, plus unlinked App Store compliance subpages.
+Single-page landing site for Tools On Earth LLC, plus unlinked pages for each iOS app (marketing, App Store compliance, campaign redirects).
 
-## Site structure
-- `index.html` — landing page. All constraints below apply to it.
-- `anagrams/index.html` → `https://toolsonearth.org/anagrams/` — Anagrams marketing page. **GENERATED — never edit by hand** (see "Anagrams marketing page" below).
-- `anagrams/privacy/index.html` → `https://toolsonearth.org/anagrams/privacy/` — Privacy Policy for the Anagrams iOS app (App Store requirement).
-- `anagrams/support/index.html` → `https://toolsonearth.org/anagrams/support/` — Support/FAQ page for Anagrams (App Store requirement).
-- `anagrams/family-friendly/index.html` → `https://toolsonearth.org/anagrams/family-friendly/` — age-suitability page: explains the curated (censored) word and definition lists and invites removal suggestions by email.
-- `anagrams/get/…/index.html` — channel-tracked App Store redirect pages (see below).
-- `temp/` — local working assets, **git-ignored** via `.gitignore`, never published. Holds `temp/qr/` (print QR code for `https://toolsonearth.org/anagrams/get/print/`: SVG + ~2000px PNG, error correction Q, with a README of print tips). The QR never needs regenerating — its destination is controlled by the redirect page.
+## Apps
 
-### App Store redirect pages (`anagrams/get/…`)
-Static meta-refresh pages that forward to Apple **campaign links**, so App Store Connect's App Analytics (Acquisition → Campaigns) reports page views/downloads per distribution channel. One page per channel; each differs only in its `ct` campaign token:
+| App | Slug / URL base | App ID | Status | Extra pages |
+|---|---|---|---|---|
+| Anagrams | `/anagrams/` | `6800109189` | Live since 2026-10 (v1.0.2 as of 2026-10-23) | `family-friendly/` (curated word list) |
+| Pitch Pipe | `/pitch-pipe/` | — (`null`) | **Pre-launch** (pages built 2026-12-11) | none — suitability covered in its Support FAQ |
+
+Every app follows the same page set under `/<slug>/`:
+- `index.html` — marketing page. **GENERATED — never edit by hand** (see "App marketing pages").
+- `privacy/index.html` — Privacy Policy (App Store requirement).
+- `support/index.html` — Support/FAQ (App Store requirement).
+- `get/…/index.html` — four campaign redirect pages (see "App Store redirect pages").
+- `icon.jpg`, `app-store-badge.svg` (Apple's official black badge — don't modify), `qr-site.svg` (encodes `https://toolsonearth.org/<slug>/get/site/`; never needs regenerating).
+
+App pages are intentionally NOT linked from the landing page — they're shared directly and listed in the App Store. They reuse the design system (colors, IBM Plex Mono, hairlines, base font size) but are scrollable, left-aligned articles in a `min(92vw, 640px)` column; the one-viewport, centered-grid, and wrap-budget constraints below apply to the landing page only. Contact email everywhere is support@toolsonearth.org. App names: "Anagrams"; "Pitch Pipe" (two words — never "PitchPipe" in user-facing copy).
+
+**Pitch Pipe copy rules** (from its repo, `…/Xcode/PitchPipe`): never name a pitch-pipe manufacturer or model; it has **no microphone/tuner** (playback only) — don't imply pitch detection; tuning is fixed at A4 = 440 Hz; requires iOS/iPadOS 18.0+. Its privacy facts: no networking, analytics, SDKs, ads, IAP, accounts or iCloud; on-device only = settings, songs/song lists, automatic backups.
+
+`temp/` — local working assets, **git-ignored** via `.gitignore`, never published. `temp/qr/` holds each app's **print** QR code (`<slug>-print-qr.svg` + ~2000px PNG, error correction Q) with a README of print tips; it encodes `https://toolsonearth.org/<slug>/get/print/` and never needs regenerating — the redirect page controls the destination. Don't print a pre-launch app's code until its App ID is filled in.
+
+### App Store redirect pages (`<slug>/get/…`)
+Static meta-refresh pages that forward to Apple **campaign links**, so App Store Connect's App Analytics (Acquisition → Campaigns) reports page views/downloads per distribution channel. Same four channels for every app; each page differs only in its `ct` campaign token:
 
 | Channel | URL | `ct` token |
 |---|---|---|
-| Word of mouth (short, speakable) | `/anagrams/get/` | `grapevine` |
-| QR code / print | `/anagrams/get/print/` | `print` |
-| Email / direct message | `/anagrams/get/email/` | `email` |
-| Website visitors | `/anagrams/get/site/` | `site` |
+| Word of mouth (short, speakable) | `/<slug>/get/` | `grapevine` |
+| QR code / print | `/<slug>/get/print/` | `print` |
+| Email / direct message | `/<slug>/get/email/` | `email` |
+| Website visitors | `/<slug>/get/site/` | `site` |
 
-They carry `<meta name="robots" content="noindex">`, use the design system for the visible fallback (four rows, each its own `<p>`: **Anagrams** (`.title`, weight 600) / Redirecting to the App Store… (`.status`, followed by one blank line via `margin-bottom: 1.7em`) / If nothing happens, / [tap or click here]. — always "the App Store", never "Apple App Store", per Apple's marketing guidelines), and are exempt from the landing-page layout constraints. **Live since launch (2026-10):** all four pages target `https://apps.apple.com/app/apple-store/id6800109189?pt=2423924&ct=<token>&mt=8` — App ID `6800109189` and provider token `2423924` are shared; only `ct` differs. Each URL appears twice per page (meta refresh and fallback `<a>`), with `&` escaped as `&amp;`. To add a channel: copy a page folder, change `ct` in both places and the channel comment, and add a row to the table above. App Store Connect doesn't save generated links; a campaign appears under Analytics → Acquisition → Campaigns only after ≥24h and ~5 first-time downloads. Never rename or delete a distributed URL.
+They carry `<meta name="robots" content="noindex">`, use the design system for the visible fallback (four rows, each its own `<p>`: **App name** (`.title`, weight 600) / Redirecting to the App Store… (`.status`, followed by one blank line via `margin-bottom: 1.7em`) / If nothing happens, / [tap or click here]. — always "the App Store", never "Apple App Store", per Apple's marketing guidelines), and are exempt from the landing-page layout constraints. Target: `https://apps.apple.com/app/apple-store/id<APP_ID>?pt=2423924&ct=<token>&mt=8` — provider token `2423924` is **account-wide** (same for every app); only the App ID and `ct` differ. Each URL appears twice per page (meta refresh and fallback `<a>`), with `&` escaped as `&amp;`. Pre-launch pages hold the literal placeholder `idAPPLE_ID` plus a TODO comment. To add a channel: copy a page folder, change `ct` in both places and the channel comment. App Store Connect doesn't save generated links; a campaign appears under Analytics → Acquisition → Campaigns only after ≥24h and ~5 first-time downloads. Never rename or delete a distributed URL.
 
-### Anagrams marketing page (`anagrams/`) — auto-synced from the App Store
-Mirrors the App Store listing: icon, title, subtitle, price · version, official "Download on the App Store" badge, then (40px gap, no hairline) promo text, one blank line, the description, (40px gap, no hairline) a QR code + printed link, then a hairline and the footer — badge, QR and link all go to the `site` campaign (`/anagrams/get/site/`).
+### App marketing pages (`<slug>/index.html`) — generated, auto-synced from the App Store
+Layout (shared template): icon, title, subtitle, [price · version], CTA, then (40px gap, no hairline) promo text, one blank line, the description, [(40px gap) QR code + printed link], then a hairline and the footer links. Launched apps: CTA = official "Download on the App Store" badge; badge, QR and link all go to the `site` campaign (`/<slug>/get/site/`). **Pre-launch apps:** CTA = plain "Coming soon to the App Store" (Apple allows the badge only for available apps); no price · version, no QR block, JSON-LD without version/offers/installUrl.
 
-- **Build:** `python3 _build/build_anagrams_page.py` (stdlib only) fetches Apple's public Lookup API (`itunes.apple.com/lookup?id=6800109189&country=us`) for title, description, version, price and icon; merges `_build/anagrams-manual.json`; fills `_build/anagrams-template.html`; writes `anagrams/index.html` and `anagrams/icon.jpg` only if changed. Fails safely: any API/validation error exits non-zero before writing anything. The request carries a unique `&cb=<timestamp>` because Apple's CDN (Akamai) caches each exact lookup URL for ~24h — without it the page lagged a day behind a new release (found with v1.0.2, 2026-10-23).
-- **Subtitle and promo text are NOT in the public API** (only the authenticated App Store Connect API has them) — they're hand-maintained in `_build/anagrams-manual.json`; an empty value hides that line. Decided (2026-10) not to use the App Store Connect API: it would add a credential to protect and a third-party JWT-signing dependency to save a few manual edits a year. Revisit only if promo text starts changing frequently or more apps are added.
-- **Layout changes** go in `_build/anagrams-template.html`, then re-run the build. `_build/` is excluded from publishing because Jekyll skips `_`-prefixed folders.
-- **Automation:** `.github/workflows/sync-anagrams-listing.yml` runs daily at 10:00 UTC, on the manual "Run workflow" button, and on pushes touching `_build/**`. Commits as `github-actions[bot]` only when something changed, then requests a Pages build. No secrets.
+- **Per-app data:** `_build/apps/<slug>/config.json` (`slug`, `name`, `appId` — `null` until launch, `country`, schema.org `applicationCategory`, `familyFriendlyPage` footer flag) and `_build/apps/<slug>/manual.json`.
+- **Build:** `python3 _build/build_app_pages.py` (all apps) or `… build_app_pages.py <slug>` (stdlib only). Launched apps: fetches Apple's public Lookup API (`itunes.apple.com/lookup?id=<appId>&country=us`) for title, description, version, price, minimum iOS and icon; merges subtitle/promo from manual.json. Pre-launch apps: everything (title, subtitle, promoText, description, minimumOsVersion) comes from manual.json, the local `icon.jpg` is used, and no network calls are made. Fills `_build/app-template.html`; writes `<slug>/index.html` (and `icon.jpg` for launched apps) only if changed. **Fails safely per app:** any API/validation error skips that app without writing anything; other apps still build; exit code is non-zero if any app failed. The request carries a unique `&cb=<timestamp>` because Apple's CDN (Akamai) caches each exact lookup URL for ~24h — without it a page lagged a day behind a new release (found with Anagrams v1.0.2, 2026-10-23).
+- **Subtitle and promo text are NOT in the public API** (only the authenticated App Store Connect API has them) — they're hand-maintained in each app's manual.json; an empty value hides that line. Decided (2026-10) not to use the App Store Connect API: it would add a credential to protect and a third-party JWT-signing dependency to save a few manual edits a year. Revisit only if promo text starts changing frequently.
+- **Layout changes** go in `_build/app-template.html` (affects every app), then re-run the build. `_build/` is excluded from publishing because Jekyll skips `_`-prefixed folders.
+- **Automation:** `.github/workflows/sync-app-listings.yml` runs daily at 10:00 UTC, on the manual "Run workflow" button, and on pushes touching `_build/**`. Builds all apps (continue-on-error so one app's failure doesn't block others; the job is marked failed at the end), commits each app's `index.html`/`icon.jpg` as `github-actions[bot]` only when something changed, then requests a Pages build. No secrets.
 - **Because the bot commits to `main`, always `git pull` before starting local work.**
-- Static assets: `anagrams/app-store-badge.svg` (Apple's official black badge, from Apple Marketing Tools — don't modify), `anagrams/qr-site.svg` (encodes `https://toolsonearth.org/anagrams/get/site/`; never needs regenerating).
-- Visitors' browsers load nothing from Apple — the icon is downloaded at build time.
-- **Generated head metadata:** meta description (promo text → subtitle → first sentence of description, first available), canonical URL, Open Graph/Twitter link-preview tags (icon as image), and `MobileApplication` JSON-LD (version, price, minimum iOS from the API). The JSON-LD `<script type="application/ld+json">` is an inert data block, not executable JavaScript, so it doesn't violate the no-JS rule.
+- Visitors' browsers load nothing from Apple — launched apps' icons are downloaded at build time.
+- **Generated head metadata:** meta description (promo text → subtitle → first sentence of description, first available), canonical URL, Open Graph/Twitter link-preview tags (icon as image), and `MobileApplication` JSON-LD. The JSON-LD `<script type="application/ld+json">` is an inert data block, not executable JavaScript, so it doesn't violate the no-JS rule.
+
+### Adding a new app
+Copy the Pitch Pipe pattern: `_build/apps/<slug>/{config.json (appId null), manual.json}`, `<slug>/icon.jpg` (512px JPEG via `sips -s format jpeg -Z 512` from the app's `AppIcon-1024.png`), `app-store-badge.svg`, `qr-site.svg`, `privacy/` and `support/` from an existing app (rewrite content from the app's verified facts), four `get/` pages with `idAPPLE_ID`, print QR in `temp/qr/`, sitemap entries, and a row in the Apps table.
+
+### Launch checklist (Pitch Pipe is pending this)
+1. **Before submitting for review:** App Store Connect → App Information: **Privacy Policy URL** `https://www.toolsonearth.org/<slug>/privacy/`, **Support URL** `https://www.toolsonearth.org/<slug>/support/`, **Marketing URL** `https://www.toolsonearth.org/<slug>/`. Make App Store subtitle/promo/description match `manual.json` (or update manual.json to match).
+2. **After release:** set `appId` in `_build/apps/<slug>/config.json`; replace `idAPPLE_ID` with `id<APP_ID>` in the four `<slug>/get/` pages (meta refresh + fallback link = 8 spots) and delete the TODO comments. Optionally generate the four campaign links in App Store Connect to confirm they match.
+3. Push → the sync switches the page to live mode (badge, price · version, QR, full JSON-LD) and replaces the icon with Apple's. Update the Apps table status. Then the print QR in `temp/qr/` is safe to print.
 
 ### Search discovery
 - Canonical host is **`https://www.toolsonearth.org`** (the bare domain 301-redirects to `www`); use it in canonical tags, the sitemap and structured data.
-- `robots.txt` allows everything and points to `sitemap.xml`. `sitemap.xml` lists the five public pages (`/`, `/anagrams/`, support, privacy, family-friendly); add new public pages there. The `anagrams/get/…` redirect pages are deliberately excluded and carry `noindex` — don't block them in robots.txt, or crawlers can't see the `noindex`.
+- `robots.txt` allows everything and points to `sitemap.xml`. `sitemap.xml` lists the public pages (`/`, and per app: `/<slug>/`, support, privacy, plus Anagrams' family-friendly); add new public pages there. The `get/…` redirect pages are deliberately excluded and carry `noindex` — don't block them in robots.txt, or crawlers can't see the `noindex`.
 - Every public page has a `<meta name="description">` and `<link rel="canonical">`. Don't add `<meta name="keywords">` — Google ignores it and Bing treats it as a spam signal. App Store keywords only affect App Store search.
-- Google Search Console (domain property `toolsonearth.org`, DNS-verified) is where the sitemap is submitted and indexing is monitored. App Store Connect's **Marketing URL** should point at `https://www.toolsonearth.org/anagrams/`.
-
-The Anagrams subpages are intentionally NOT linked from the landing page — they exist only as public URLs for App Store Connect. They reuse the design system (colors, IBM Plex Mono, hairlines, base font size) but are scrollable, left-aligned articles in a `min(92vw, 640px)` column; the one-viewport, centered-grid, and wrap-budget constraints below apply to the landing page only. Contact email on the landing page and all Anagrams subpages is support@toolsonearth.org.
+- Google Search Console (domain property `toolsonearth.org`, DNS-verified) is where the sitemap is submitted and indexing is monitored. Each app's App Store Connect **Marketing URL** should point at `https://www.toolsonearth.org/<slug>/`.
 
 ## Tech constraints
-- Static HTML + CSS only. No JavaScript. No build tools. (Exceptions: inert JSON-LD data blocks are allowed; the Anagrams marketing page is generated by `_build/`, see above.)
+- Static HTML + CSS only. No JavaScript. No build tools. (Exceptions: inert JSON-LD data blocks are allowed; app marketing pages are generated by `_build/`, see above.)
 - Single self-contained `index.html` with embedded `<style>`.
 - Only external dependency is IBM Plex Mono from Google Fonts (via CSS `@import`).
 

@@ -1,7 +1,8 @@
-# Keeps toolsonearth.org/anagrams/ in sync with the App Store listing.
-# Regenerates anagrams/index.html (and icon) from Apple's public Lookup API
+# Keeps every app's marketing page (toolsonearth.org/<slug>/) in sync with its
+# App Store listing. Runs _build/build_app_pages.py for all apps in _build/apps/
 # and commits only when something changed. No secrets required.
-name: Sync Anagrams listing
+# Pre-launch apps (no appId yet) are rebuilt from their manual.json only.
+name: Sync app listings
 
 on:
   schedule:
@@ -9,14 +10,14 @@ on:
   workflow_dispatch:         # "Run workflow" button in the Actions tab
   push:
     branches: [main]
-    paths: ["_build/**"]     # template or manual subtitle/promo text edited
+    paths: ["_build/**"]     # template, config or manual text edited
 
 permissions:
   contents: write
   pages: write
 
 concurrency:
-  group: sync-anagrams-listing
+  group: sync-app-listings
   cancel-in-progress: false
 
 jobs:
@@ -25,13 +26,22 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Regenerate page from App Store listing
-        run: python3 _build/build_anagrams_page.py
+      # One app failing (e.g. an Apple API outage) must not block the others,
+      # so keep going and fail the job at the end instead.
+      - name: Regenerate pages from App Store listings
+        id: build
+        continue-on-error: true
+        run: python3 _build/build_app_pages.py
 
       - name: Commit and push if changed
         id: commit
         run: |
-          git add anagrams/index.html anagrams/icon.jpg
+          for dir in _build/apps/*/; do
+            slug=$(basename "$dir")
+            for f in "$slug/index.html" "$slug/icon.jpg"; do
+              [ -e "$f" ] && git add -- "$f"
+            done
+          done
           if git diff --cached --quiet; then
             echo "No changes to commit."
             echo "changed=false" >> "$GITHUB_OUTPUT"
@@ -39,7 +49,7 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Sync Anagrams listing from App Store"
+          git commit -m "Sync app listings from App Store"
           git push
           echo "changed=true" >> "$GITHUB_OUTPUT"
 
@@ -50,3 +60,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo "Pages build request failed; the push may still trigger a build."
+
+      - name: Fail if any app failed to build
+        if: steps.build.outcome == 'failure'
+        run: |
+          echo "At least one app failed to build — see the 'Regenerate pages' step log."
+          exit 1

@@ -1,0 +1,9 @@
+{
+    "_comment": "slug = URL folder; appId = App Store ID (null until launch); applicationCategory = schema.org category for search engines.",
+    "slug": "anagrams",
+    "name": "Anagrams",
+    "appId": "6800109189",
+    "country": "us",
+    "applicationCategory": "GameApplication",
+    "familyFriendlyPage": true
+}
