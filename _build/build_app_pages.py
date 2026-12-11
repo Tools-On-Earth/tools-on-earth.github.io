@@ -125,13 +125,12 @@ def build(slug):
         title = manual.get("title", "").strip()
         description = manual.get("description", "")
         min_os = manual.get("minimumOsVersion", "").strip()
-        missing = [k for k, v in [("title", title), ("description", description.strip()),
-                                  ("minimumOsVersion", min_os)] if not v]
+        missing = [k for k, v in [("title", title), ("minimumOsVersion", min_os)] if not v]
         if missing:
             raise BuildError(f"pre-launch manual.json is missing {', '.join(missing)}")
 
-    first_sentence = description.strip().split(". ")[0].rstrip(".") + "."
-    summary = promo or subtitle or first_sentence
+    first_sentence = description.strip().split(". ")[0].rstrip(".") + "." if description.strip() else ""
+    summary = promo or subtitle or first_sentence or title
 
     ld = {
         "@context": "https://schema.org",
@@ -185,7 +184,9 @@ def build(slug):
         "meta_block": meta_block,
         "cta_block": cta_block,
         "promo_block": f'            <p class="promo">{html.escape(promo)}</p>\n' if promo else "",
-        "description_html": paragraphs(description),
+        # Pre-launch apps without copy yet show a large placeholder instead.
+        "description_html": (paragraphs(description) if description.strip()
+                             else '            <p class="placeholder">Coming soon!</p>'),
         "scan_block": scan_block,
         "footer_links": " &middot; ".join(links),
         "year": str(datetime.date.today().year),
