@@ -73,14 +73,32 @@ def lookup(config):
     missing = [k for k in required if not str(app.get(k, "")).strip()]
     if missing:
         raise BuildError(f"Lookup API response is missing {', '.join(missing)}")
+    return app
 
+
+def icon_update(slug, artwork_url):
+    """Icon bytes to write, or None when the icon hasn't changed.
+
+    Apple's image CDN serves several byte-different encodings of the same
+    icon, so comparing bytes made the daily sync commit a "new" icon almost
+    every day. Instead, track the artwork URL (its path contains a content
+    hash, so it only changes when the artwork does), recorded in
+    _build/apps/<slug>/icon-source.txt.
+    """
+    source_file = APPS / slug / "icon-source.txt"
+    icon_file = ROOT / slug / "icon.jpg"
+    recorded = source_file.read_text(encoding="utf-8").strip() if source_file.exists() else None
+    if icon_file.exists() and recorded == artwork_url:
+        return None
+    if icon_file.exists() and recorded is None:
+        return None  # first run with URL tracking: keep the current icon, just record its source
     try:
-        icon = fetch(app["artworkUrl512"])
+        icon = fetch(artwork_url)
     except Exception as e:
         raise BuildError(f"icon download failed ({e})")
     if len(icon) < 1000:
         raise BuildError("icon download looks empty")
-    return app, icon
+    return icon
 
 
 def build(slug):
@@ -97,7 +115,8 @@ def build(slug):
     promo = manual.get("promoText", "").strip()
 
     if launched:
-        app, icon = lookup(config)
+        app = lookup(config)
+        icon = icon_update(slug, app["artworkUrl512"])
         title = app["trackName"].strip()
         description = app["description"]
         min_os = app["minimumOsVersion"]
@@ -180,10 +199,12 @@ def build(slug):
         raise BuildError(f"template has unfilled placeholders: {', '.join(sorted(set(leftover)))}")
 
     outputs = {ROOT / slug / "index.html": page.encode("utf-8")}
+    if launched:
+        outputs[APPS / slug / "icon-source.txt"] = (app["artworkUrl512"] + "\n").encode("utf-8")
     if icon is not None:
         outputs[ROOT / slug / "icon.jpg"] = icon
     elif not (ROOT / slug / "icon.jpg").exists():
-        raise BuildError(f"pre-launch app needs a local {slug}/icon.jpg")
+        raise BuildError(f"{slug}/icon.jpg is missing")
 
     status = (f"{title} · version {app['version']} · {app['formattedPrice']}" if launched
               else f"{title} · pre-launch (no App ID yet)")

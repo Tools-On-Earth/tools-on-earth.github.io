@@ -38,7 +38,7 @@ jobs:
         run: |
           for dir in _build/apps/*/; do
             slug=$(basename "$dir")
-            for f in "$slug/index.html" "$slug/icon.jpg"; do
+            for f in "$slug/index.html" "$slug/icon.jpg" "$dir/icon-source.txt"; do
               [ -e "$f" ] && git add -- "$f"
             done
           done
