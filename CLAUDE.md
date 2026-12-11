@@ -16,7 +16,7 @@ Every app follows the same page set under `/<slug>/`:
 - `get/…/index.html` — four campaign redirect pages (see "App Store redirect pages").
 - `icon.jpg`, `app-store-badge.svg` (Apple's official black badge — don't modify), `qr-site.svg` (encodes `https://toolsonearth.org/<slug>/get/site/`; never needs regenerating).
 
-App pages are intentionally NOT linked from the landing page — they're shared directly and listed in the App Store. They reuse the design system (colors, IBM Plex Mono, hairlines, base font size) but are scrollable, left-aligned articles in a `min(92vw, 640px)` column; the one-viewport, centered-grid, and wrap-budget constraints below apply to the landing page only. Contact email everywhere is support@toolsonearth.org. App names: "Anagrams"; "Pitch Pipe" (two words — never "PitchPipe" in user-facing copy).
+The landing page links **only** to each app's marketing page (`/<slug>/`) via its apps row; privacy, support and `get/` pages stay unlinked from it — they're shared directly and listed in the App Store. They reuse the design system (colors, IBM Plex Mono, hairlines, base font size) but are scrollable, left-aligned articles in a `min(92vw, 640px)` column; the one-viewport, centered-grid, and wrap-budget constraints below apply to the landing page only. Contact email everywhere is support@toolsonearth.org. App names: "Anagrams"; "Pitch Pipe" (two words — never "PitchPipe" in user-facing copy).
 
 **Pitch Pipe copy rules** (from its repo, `…/Xcode/PitchPipe`): never name a pitch-pipe manufacturer or model; it has **no microphone/tuner** (playback only) — don't imply pitch detection; tuning is fixed at A4 = 440 Hz; requires iOS/iPadOS 18.0+. Its privacy facts: no networking, analytics, SDKs, ads, IAP, accounts or iCloud; on-device only = settings, songs and song lists. **Never present the app's internal automatic backups as user protection** (they're deleted with the app) — instead say user data is included in the device's own backups (iCloud Backup or computer), does **not** sync between devices (no CloudKit), and is deleted with the app. Use the in-app Help's vocabulary (`…/Features/Help/HelpContent.swift`): the three "scales" (C to C, E♭ to E♭, F to F), the staff/keyboard **tabs**, the keyboard **slider**, the **key note** (reference pitch for every voice part), and the **first note** of each voice part. Saving notes for a song is optional and saves only key note, time signature and voice-part starting notes — never the song itself.
 
@@ -49,7 +49,7 @@ Layout (shared template): icon, title, subtitle, [price · version], CTA, then (
 - **Generated head metadata:** meta description (promo text → subtitle → first sentence of description, first available), canonical URL, Open Graph/Twitter link-preview tags (icon as image), and `MobileApplication` JSON-LD. The JSON-LD `<script type="application/ld+json">` is an inert data block, not executable JavaScript, so it doesn't violate the no-JS rule.
 
 ### Adding a new app
-Copy the Pitch Pipe pattern: `_build/apps/<slug>/{config.json (appId null), manual.json}`, `<slug>/icon.jpg` (512px JPEG via `sips -s format jpeg -Z 512` from the app's `AppIcon-1024.png`), `app-store-badge.svg`, `qr-site.svg`, `privacy/` and `support/` from an existing app (rewrite content from the app's verified facts), four `get/` pages with `idAPPLE_ID`, print QR in `temp/qr/`, sitemap entries, and a row in the Apps table.
+Add the app to the landing page's apps row **in alphabetical order**, then copy the Pitch Pipe pattern: `_build/apps/<slug>/{config.json (appId null), manual.json}`, `<slug>/icon.jpg` (512px JPEG via `sips -s format jpeg -Z 512` from the app's `AppIcon-1024.png`), `app-store-badge.svg`, `qr-site.svg`, `privacy/` and `support/` from an existing app (rewrite content from the app's verified facts), four `get/` pages with `idAPPLE_ID`, print QR in `temp/qr/`, sitemap entries, and a row in the Apps table.
 
 ### Launch checklist (Pitch Pipe is pending this)
 1. **Before submitting for review:** App Store Connect → App Information: **Privacy Policy URL** `https://www.toolsonearth.org/<slug>/privacy/`, **Support URL** `https://www.toolsonearth.org/<slug>/support/`, **Marketing URL** `https://www.toolsonearth.org/<slug>/`. Make App Store subtitle/promo/description match `manual.json` (or update manual.json to match).
@@ -77,6 +77,7 @@ Copy the Pitch Pipe pattern: `_build/apps/<slug>/{config.json (appId null), manu
 - Description — same sentence, responsive line count:
   - Desktop (viewport > 600px): 2 lines, break after "building"
   - Mobile (viewport ≤ 600px): 3 lines, breaks after "company" and "tools"
+- Apps row: a `<nav class="apps" aria-label="Apps">` of same-tab links to each app's marketing page, **alphabetical**, separated by a muted ` · ` (`aria-hidden`), single line (2026-12: `Anagrams · Pitch Pipe`). Links are always underlined with a muted-gray underline (`text-decoration-color: #8a8a82`) because touch screens have no hover; hover brightens the underline. Decided 2026-12 after research: **no dropdown/jump menu** (navigate-on-select violates WCAG 3.2.2 On Input, a Go button makes it 2–3 actions, and it would need JavaScript); **no `target="_blank"`** (NN/g and W3C: same tab for links within your own site). Beyond ~4 apps, consider an `/apps/` page instead of a longer row.
 - Email contact (`support@toolsonearth.org`, single line)
 - Copyright — responsive:
   - Desktop: 1 line (`© YEAR Tools On Earth LLC. All rights reserved.`)
@@ -91,7 +92,7 @@ Sections, navigation, CTAs, images, social links, and section headings are out o
 - Hairline divider: `#2a2b33` (40px wide, 1px tall, centered between name and description)
 - Typography: IBM Plex Mono, weights 400 and 600 only. All content uses this family; hierarchy comes from size and weight, not multiple families.
 - Base font size: `clamp(16px, 1rem + 0.3vw, 18px)` for fluid scaling.
-- Vertical rhythm: name → 28px → hairline → 28px → description → 28px → hairline → 28px → email → 32px → copyright. Twin hairlines frame the description, creating a three-part composition (name / description / contact).
+- Vertical rhythm: name → 28px → hairline → 28px → description → 16px → apps row → 28px → hairline → 28px → email → 32px → copyright. Twin hairlines frame the description, creating a three-part composition (name / description / contact).
 
 ## Wrap rule (hard constraint)
 Responsive layout switches at **600px** via `@media (max-width: 600px)`. Default markup holds both views; classed `<br>` elements (`.br-desktop` and `.br-mobile`) are toggled by CSS — no duplicated content.
@@ -103,6 +104,7 @@ Container `min(92vw, 560px)`. At the breakpoint edge (V=601), 92vw = 553px.
 |---|---|---|
 | Title (`h1`) | 1.75rem (~28px) | ~32 |
 | Description | 1rem (~18px) | ~51 |
+| Apps row | 0.95rem (~15.2px) | ~60 |
 | Email | 0.95rem (~15.2px) | ~60 |
 | Copyright | 0.8rem (~12.8px) | ~71 |
 
@@ -113,6 +115,7 @@ Smallest supported viewport: 360px (Galaxy S class). 92vw = ~331px.
 |---|---|---|
 | Title (`h1`) | 1.75rem (~28px) | **19** |
 | Description | 1rem (~17px) | **32** |
+| Apps row | 0.95rem (~15.2px) | **36** |
 | Email | 0.95rem (~15.2px) | **36** |
 | Copyright | 0.8rem (~12.8px) | **43** |
 
@@ -125,6 +128,7 @@ Before changing any copy, count characters for **both** views against the budget
 - Title `Tools On Earth LLC` = 18 / 32
 - Description line 1 `An independent software company building` = 40 / 51
 - Description line 2 `simple, edifying tools for people of all ages.` = 47 / 51
+- Apps row `Anagrams · Pitch Pipe` = 21 / 60
 - Email `support@toolsonearth.org` = 24 / 60
 - Copyright `© 2026 Tools On Earth LLC. All rights reserved.` = 47 / 71
 
@@ -133,6 +137,7 @@ Before changing any copy, count characters for **both** views against the budget
 - Description line 1 `An independent software company` = 31 / 32
 - Description line 2 `building simple, edifying tools` = 31 / 32
 - Description line 3 `for people of all ages.` = 23 / 32
+- Apps row `Anagrams · Pitch Pipe` = 21 / 36
 - Email `support@toolsonearth.org` = 24 / 36
 - Copyright line 1 `© 2026 Tools On Earth LLC.` = 26 / 43
 - Copyright line 2 `All rights reserved.` = 20 / 43
